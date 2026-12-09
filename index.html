@@ -7,7 +7,7 @@
   <meta name="description" content="Visor 3D del robot de combate Cheshire Cat de 150 g. Explora el ensamblaje STEP en tu navegador.">
   <title>Cheshire Cat | Visor 3D</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.24/dist/occt-import-js.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
   </script>
@@ -68,7 +68,7 @@
     function say(message,error=false){statusBox.textContent=message;statusBox.classList.toggle('error',error)}
     function frameModel(){const box=new THREE.Box3().setFromObject(model);if(box.isEmpty())return;const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());const span=Math.max(size.x,size.y,size.z);model.position.sub(center);controls.target.set(0,0,0);const distance=span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.55;camera.position.set(distance*1.2,distance*.88,distance*1.25);camera.near=Math.max(span/10000,.001);camera.far=span*100;camera.updateProjectionMatrix();controls.minDistance=span*.15;controls.maxDistance=span*12;controls.update()}
     function showResult(result){if(!result?.success||!result.meshes?.length)throw new Error('El archivo no produjo geometría. Comprueba que sea un STEP legible.');model.clear();let count=0;for(const part of result.meshes){const p=part.attributes?.position?.array;if(!p?.length)continue;const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const n=part.attributes?.normal?.array;if(n?.length)geometry.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(part.index?.array?.length)geometry.setIndex(part.index.array);else geometry.computeVertexNormals();const color=part.color?.length===3?new THREE.Color(part.color[0],part.color[1],part.color[2]):new THREE.Color('#dbe7f3');const material=new THREE.MeshStandardMaterial({color,metalness:.22,roughness:.48,side:THREE.DoubleSide,wireframe});const mesh=new THREE.Mesh(geometry,material);mesh.name=part.name||`Pieza ${count+1}`;model.add(mesh);count++}if(!count)throw new Error('El ensamblaje no contiene mallas visibles.');frameModel();say(`Modelo cargado · ${count} ${count===1?'pieza':'piezas'} detectadas`)}
-    async function loadBytes(bytes,name){say(`Cargando ${name}…`);try{const occt=await occtimportjs({locateFile:(path)=>`https://cdn.jsdelivr.net/npm/occt-import-js@0.0.24/dist/${path}`});const result=occt.ReadStepFile(new Uint8Array(bytes),null);showResult(result)}catch(error){console.error(error);say(`No se pudo mostrar el modelo: ${error.message||'comprueba la conexión y vuelve a intentarlo'}`,true)}}
+    async function loadBytes(bytes,name){say(`Cargando ${name}…`);try{const occt=await occtimportjs({locateFile:(path)=>`https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/${path}`});const result=occt.ReadStepFile(new Uint8Array(bytes),null);showResult(result)}catch(error){console.error(error);say(`No se pudo mostrar el modelo: ${error.message||'comprueba la conexión y vuelve a intentarlo'}`,true)}}
     document.querySelector('#reset').addEventListener('click',frameModel);
     document.querySelector('#wire').addEventListener('click',event=>{wireframe=!wireframe;event.currentTarget.setAttribute('aria-pressed',String(wireframe));event.currentTarget.textContent=wireframe?'Ver sólido':'Ver malla';model.traverse(object=>{if(object.isMesh){object.material.wireframe=wireframe;object.material.needsUpdate=true}})});
     document.querySelector('#file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(file)loadBytes(await file.arrayBuffer(),file.name)});
@@ -77,5 +77,6 @@
   </script>
 </body>
 </html>
+
 
 
