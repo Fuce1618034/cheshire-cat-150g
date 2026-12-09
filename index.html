@@ -73,8 +73,9 @@
     document.querySelector('#wire').addEventListener('click',event=>{wireframe=!wireframe;event.currentTarget.setAttribute('aria-pressed',String(wireframe));event.currentTarget.textContent=wireframe?'Ver sólido':'Ver malla';model.traverse(object=>{if(object.isMesh){object.material.wireframe=wireframe;object.material.needsUpdate=true}})});
     document.querySelector('#file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(file)loadBytes(await file.arrayBuffer(),file.name)});
     renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
-    fetch('./chesireCat3D/CheshireCat3D.step').then(response=>{if(!response.ok)throw new Error(`No se encontró el STEP (${response.status})`);return response.arrayBuffer()}).then(bytes=>loadBytes(bytes,'CheshireCat3D.step')).catch(error=>{console.error(error);say('No se pudo descargar el STEP. Comprueba que GitHub Pages esté publicado y que el archivo CAD siga en chesireCat3D/.',true)});
+    fetch('https://raw.githubusercontent.com/Fuce1618034/cheshire-cat-150g/main/chesireCat3D/CheshireCat3D.step').then(response=>{if(!response.ok)throw new Error(`No se encontró el STEP (${response.status})`);return response.arrayBuffer()}).then(bytes=>loadBytes(bytes,'CheshireCat3D.step')).catch(error=>{console.error(error);say('No se pudo descargar el STEP. Comprueba que GitHub Pages esté publicado y que el archivo CAD siga en chesireCat3D/.',true)});
   </script>
 </body>
 </html>
+
 
